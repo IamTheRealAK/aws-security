@@ -1,13 +1,15 @@
 # AWS Security → Jira Service Management
 
-Automatically create Jira Service Management (JSM) tickets from AWS security findings.
+Automatically create Jira Service Management (JSM) tickets and send alerts from AWS security findings.
 
 ## Integrations
 
-| Integration | Source | Trigger |
-|-------------|--------|---------|
-| [GuardDuty → JSM](./guardduty-jsm/) | AWS GuardDuty | Any severity finding |
-| [Inspector → JSM](./inspector-jsm/) | AWS Inspector v2 | Any severity finding |
+| Integration | Source | Destination |
+|-------------|--------|-------------|
+| [GuardDuty → JSM](./guardduty-jsm/) | AWS GuardDuty | JSM Ticket |
+| [Inspector → JSM](./inspector-jsm/) | AWS Inspector v2 | JSM Ticket |
+| [Failed Account Login Alert](./failed-account-login-alert/) | CloudTrail / CloudWatch | Slack + Email |
+| [BreakGlass Account Alert](./breakglass-account-alert/) | CloudTrail / CloudWatch | Slack + Email |
 
 ## Architecture
 
@@ -19,6 +21,12 @@ Amazon EventBridge Rule
 AWS Lambda Function
         ↓ instant
 Jira Service Management Ticket ✅
+
+CloudTrail → CloudWatch Logs
+        ↓ instant
+AWS Lambda Function
+        ↓ instant
+Slack + Email Alert ✅
 ```
 
 ## What Each Ticket Includes
@@ -40,6 +48,8 @@ Jira Service Management Ticket ✅
 See individual integration READMEs:
 - [GuardDuty → JSM Setup](./guardduty-jsm/README.md)
 - [Inspector → JSM Setup](./inspector-jsm/README.md)
+- [Failed Account Login Alert Setup](./failed-account-login-alert/README.md)
+- [BreakGlass Account Alert Setup](./breakglass-account-alert/README.md)
 
 ## Tagging Convention
 
