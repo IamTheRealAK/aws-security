@@ -1,0 +1,47 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  EventBridge rule to capture ALL AWS GuardDuty findings
+  and invoke the guardduty-to-jsm Lambda function.
+
+Parameters:
+  LambdaFunctionName:
+    Type: String
+    Default: guardduty-to-jsm
+    Description: Name of the Lambda function to invoke
+
+  RuleName:
+    Type: String
+    Default: guardduty-all-findings-to-jsm
+    Description: Name of the EventBridge rule
+
+Resources:
+
+  # ── EventBridge Rule ──────────────────────────────────────────────────────
+  GuardDutyEventRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: !Ref RuleName
+      Description: "Captures ALL GuardDuty findings (LOW, MEDIUM, HIGH, CRITICAL) → JSM"
+      State: ENABLED
+      EventPattern:
+        source:
+          - aws.guardduty
+        detail-type:
+          - GuardDuty Finding
+      Targets:
+        - Id: GuardDutyToJSMLambda
+          Arn: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${LambdaFunctionName}"
+
+  # ── Lambda Permission ─────────────────────────────────────────────────────
+  LambdaInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref LambdaFunctionName
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt GuardDutyEventRule.Arn
+
+Outputs:
+  EventRuleArn:
+    Description: ARN of the GuardDuty EventBridge rule
+    Value: !GetAtt GuardDutyEventRule.Arn

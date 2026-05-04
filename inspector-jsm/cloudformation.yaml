@@ -1,0 +1,47 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  EventBridge rule to capture ALL AWS Inspector v2 findings
+  and invoke the inspector-to-jsm Lambda function.
+
+Parameters:
+  LambdaFunctionName:
+    Type: String
+    Default: inspector-to-jsm
+    Description: Name of the Lambda function to invoke
+
+  RuleName:
+    Type: String
+    Default: inspector-all-findings-to-jsm
+    Description: Name of the EventBridge rule
+
+Resources:
+
+  # ── EventBridge Rule ──────────────────────────────────────────────────────
+  InspectorEventRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: !Ref RuleName
+      Description: "Captures ALL Inspector v2 findings (LOW, MEDIUM, HIGH, CRITICAL) → JSM"
+      State: ENABLED
+      EventPattern:
+        source:
+          - aws.inspector2
+        detail-type:
+          - Inspector2 Finding
+      Targets:
+        - Id: InspectorToJSMLambda
+          Arn: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${LambdaFunctionName}"
+
+  # ── Lambda Permission ─────────────────────────────────────────────────────
+  LambdaInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref LambdaFunctionName
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt InspectorEventRule.Arn
+
+Outputs:
+  EventRuleArn:
+    Description: ARN of the Inspector EventBridge rule
+    Value: !GetAtt InspectorEventRule.Arn

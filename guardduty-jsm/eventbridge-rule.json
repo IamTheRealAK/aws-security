@@ -1,0 +1,15 @@
+{
+  "RuleName": "guardduty-all-findings-to-jsm",
+  "Description": "Captures ALL AWS GuardDuty findings (LOW, MEDIUM, HIGH, CRITICAL) and triggers Lambda to create JSM tickets",
+  "EventPattern": {
+    "source": ["aws.guardduty"],
+    "detail-type": ["GuardDuty Finding"]
+  },
+  "State": "ENABLED",
+  "Targets": [
+    {
+      "Id": "GuardDutyToJSMLambda",
+      "Arn": "arn:aws:lambda:<REGION>:<ACCOUNT_ID>:function:guardduty-to-jsm"
+    }
+  ]
+}

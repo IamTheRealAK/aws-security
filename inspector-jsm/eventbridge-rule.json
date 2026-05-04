@@ -1,0 +1,15 @@
+{
+  "RuleName": "inspector-all-findings-to-jsm",
+  "Description": "Captures ALL AWS Inspector v2 findings (LOW, MEDIUM, HIGH, CRITICAL) and triggers Lambda to create JSM tickets",
+  "EventPattern": {
+    "source": ["aws.inspector2"],
+    "detail-type": ["Inspector2 Finding"]
+  },
+  "State": "ENABLED",
+  "Targets": [
+    {
+      "Id": "InspectorToJSMLambda",
+      "Arn": "arn:aws:lambda:<REGION>:<ACCOUNT_ID>:function:inspector-to-jsm"
+    }
+  ]
+}
