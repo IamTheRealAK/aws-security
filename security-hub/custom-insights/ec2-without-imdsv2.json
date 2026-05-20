@@ -1,0 +1,30 @@
+{
+  "Name": "AK — EC2 instances without IMDSv2 enforcement (SSRF exposure)",
+  "Filters": {
+    "RecordState": [
+      {
+        "Value": "ACTIVE",
+        "Comparison": "EQUALS"
+      }
+    ],
+    "ResourceType": [
+      {
+        "Value": "AwsEc2Instance",
+        "Comparison": "EQUALS"
+      }
+    ],
+    "ComplianceStatus": [
+      {
+        "Value": "FAILED",
+        "Comparison": "EQUALS"
+      }
+    ],
+    "GeneratorId": [
+      {
+        "Value": "ec2-imdsv2-check",
+        "Comparison": "CONTAINS"
+      }
+    ]
+  },
+  "GroupByAttribute": "ResourceId"
+}

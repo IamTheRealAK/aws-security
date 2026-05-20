@@ -1,0 +1,28 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Enables IAM Access Analyzer at organization scope with EXTERNAL_ACCESS
+  finding type. Run in the IAM Access Analyzer delegated administrator
+  account after delegating from the organization management account.
+
+Parameters:
+  AnalyzerName:
+    Type: String
+    Default: org-external-access-analyzer
+    Description: Name of the organization-wide analyzer.
+
+Resources:
+  OrgAnalyzer:
+    Type: AWS::AccessAnalyzer::Analyzer
+    Properties:
+      AnalyzerName: !Ref AnalyzerName
+      Type: ORGANIZATION
+      Tags:
+        - Key: Purpose
+          Value: ExternalAccessReview
+        - Key: ManagedBy
+          Value: aws-security-iam-guardrails
+
+Outputs:
+  AnalyzerArn:
+    Description: ARN of the organization-wide Access Analyzer
+    Value: !GetAtt OrgAnalyzer.Arn

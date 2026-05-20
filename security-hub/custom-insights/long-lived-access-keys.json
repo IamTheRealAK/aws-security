@@ -1,0 +1,28 @@
+{
+  "Name": "AK — IAM access keys older than 90 days",
+  "Filters": {
+    "RecordState": [
+      {
+        "Value": "ACTIVE",
+        "Comparison": "EQUALS"
+      }
+    ],
+    "ComplianceStatus": [
+      {
+        "Value": "FAILED",
+        "Comparison": "EQUALS"
+      }
+    ],
+    "GeneratorId": [
+      {
+        "Value": "access-keys-rotated",
+        "Comparison": "CONTAINS"
+      },
+      {
+        "Value": "iam-user-unused-credentials-check",
+        "Comparison": "CONTAINS"
+      }
+    ]
+  },
+  "GroupByAttribute": "ResourceId"
+}

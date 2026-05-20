@@ -1,0 +1,68 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowDataLakeActions",
+      "Effect": "Allow",
+      "Action": [
+        "glue:*",
+        "athena:*",
+        "lakeformation:*",
+        "s3:Get*",
+        "s3:List*",
+        "s3:PutObject",
+        "s3:DeleteObject",
+        "redshift:*",
+        "redshift-data:*",
+        "kinesis:*",
+        "firehose:*",
+        "emr-serverless:*",
+        "emr-containers:*",
+        "lambda:GetFunction",
+        "lambda:InvokeFunction",
+        "lambda:ListFunctions",
+        "logs:Describe*",
+        "logs:Get*",
+        "logs:Filter*",
+        "cloudwatch:Get*",
+        "cloudwatch:List*",
+        "secretsmanager:GetSecretValue",
+        "ssm:GetParameter*",
+        "kms:Decrypt",
+        "kms:GenerateDataKey",
+        "kms:DescribeKey",
+        "sts:GetCallerIdentity"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyIAMMutation",
+      "Effect": "Deny",
+      "Action": "iam:*",
+      "NotResource": "arn:aws:iam::*:role/data-engineer-self-service-*"
+    },
+    {
+      "Sid": "DenyDataExfiltrationToUnknownAccounts",
+      "Effect": "Deny",
+      "Action": [
+        "s3:PutBucketPolicy",
+        "s3:PutBucketAcl",
+        "ram:CreateResourceShare",
+        "ram:UpdateResourceShare"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenySecurityServiceTampering",
+      "Effect": "Deny",
+      "Action": [
+        "cloudtrail:*",
+        "config:Delete*",
+        "guardduty:*",
+        "securityhub:*",
+        "organizations:*"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

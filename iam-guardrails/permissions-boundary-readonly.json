@@ -1,0 +1,64 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowReadOnlyActions",
+      "Effect": "Allow",
+      "Action": [
+        "*:Describe*",
+        "*:List*",
+        "*:Get*",
+        "*:View*",
+        "*:Search*",
+        "cloudwatch:*",
+        "logs:FilterLogEvents",
+        "logs:StartQuery",
+        "logs:StopQuery",
+        "logs:GetQueryResults"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyDataPlaneRead",
+      "Effect": "Deny",
+      "Action": [
+        "s3:GetObject",
+        "dynamodb:GetItem",
+        "dynamodb:Query",
+        "dynamodb:Scan",
+        "kms:Decrypt",
+        "secretsmanager:GetSecretValue",
+        "ssm:GetParameter",
+        "ssm:GetParameters",
+        "ssm:GetParametersByPath"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyAllMutation",
+      "Effect": "Deny",
+      "Action": [
+        "*:Create*",
+        "*:Delete*",
+        "*:Update*",
+        "*:Modify*",
+        "*:Put*",
+        "*:Attach*",
+        "*:Detach*",
+        "*:Tag*",
+        "*:Untag*",
+        "*:Authorize*",
+        "*:Revoke*",
+        "*:Reboot*",
+        "*:Start*",
+        "*:Stop*",
+        "*:Restore*",
+        "*:Restart*",
+        "sts:AssumeRole",
+        "sts:AssumeRoleWithSAML",
+        "sts:AssumeRoleWithWebIdentity"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

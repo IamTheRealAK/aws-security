@@ -1,0 +1,54 @@
+{
+  "Name": "AK — Public-exposed resources (tier-0 exfil exposure)",
+  "Filters": {
+    "RecordState": [
+      {
+        "Value": "ACTIVE",
+        "Comparison": "EQUALS"
+      }
+    ],
+    "WorkflowStatus": [
+      {
+        "Value": "NEW",
+        "Comparison": "EQUALS"
+      },
+      {
+        "Value": "NOTIFIED",
+        "Comparison": "EQUALS"
+      }
+    ],
+    "ResourceType": [
+      {
+        "Value": "AwsS3Bucket",
+        "Comparison": "EQUALS"
+      },
+      {
+        "Value": "AwsRdsDbInstance",
+        "Comparison": "EQUALS"
+      },
+      {
+        "Value": "AwsElbLoadBalancer",
+        "Comparison": "EQUALS"
+      },
+      {
+        "Value": "AwsElbv2LoadBalancer",
+        "Comparison": "EQUALS"
+      }
+    ],
+    "Title": [
+      {
+        "Value": "publicly accessible",
+        "Comparison": "CONTAINS"
+      },
+      {
+        "Value": "public read",
+        "Comparison": "CONTAINS"
+      },
+      {
+        "Value": "public write",
+        "Comparison": "CONTAINS"
+      }
+    ]
+  },
+  "GroupByAttribute": "ResourceId"
+}

@@ -1,0 +1,79 @@
+{
+  "Version": "2012-10-17",
+  "Id": "key-policy-cross-account-share",
+  "Statement": [
+    {
+      "Sid": "EnableRootAccountControl",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::<key-owner-account-id>:root"
+      },
+      "Action": "kms:*",
+      "Resource": "*"
+    },
+    {
+      "Sid": "AllowKeyAdministration",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": [
+          "arn:aws:iam::<key-owner-account-id>:role/KMSKeyAdmin"
+        ]
+      },
+      "Action": [
+        "kms:Describe*",
+        "kms:Get*",
+        "kms:List*",
+        "kms:Put*",
+        "kms:Update*",
+        "kms:Enable*",
+        "kms:Disable*",
+        "kms:Revoke*",
+        "kms:Schedule*",
+        "kms:CancelKeyDeletion"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "AllowCrossAccountDecryptForKnownConsumer",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::<consumer-account-id>:root"
+      },
+      "Action": [
+        "kms:Decrypt",
+        "kms:DescribeKey",
+        "kms:GenerateDataKey*"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:PrincipalOrgID": "o-<org-id>"
+        },
+        "ArnLike": {
+          "aws:SourceArn": [
+            "arn:aws:s3:::<shared-data-bucket-name>",
+            "arn:aws:s3:::<shared-data-bucket-name>/*"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "DenyAnyPrincipalOutsideOrgOrAccount",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "kms:*",
+      "Resource": "*",
+      "Condition": {
+        "StringNotEqualsIfExists": {
+          "aws:PrincipalOrgID": "o-<org-id>"
+        },
+        "StringNotEquals": {
+          "aws:PrincipalAccount": [
+            "<key-owner-account-id>",
+            "<consumer-account-id>"
+          ]
+        }
+      }
+    }
+  ]
+}

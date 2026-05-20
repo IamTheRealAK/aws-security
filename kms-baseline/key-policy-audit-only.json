@@ -1,0 +1,76 @@
+{
+  "Version": "2012-10-17",
+  "Id": "key-policy-audit-only",
+  "Statement": [
+    {
+      "Sid": "EnableRootAccountControl",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::<account-id>:root"
+      },
+      "Action": "kms:*",
+      "Resource": "*"
+    },
+    {
+      "Sid": "AllowCloudTrailEncrypt",
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "cloudtrail.amazonaws.com"
+      },
+      "Action": [
+        "kms:GenerateDataKey*",
+        "kms:DescribeKey"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringLike": {
+          "aws:SourceArn": "arn:aws:cloudtrail:*:<account-id>:trail/*"
+        }
+      }
+    },
+    {
+      "Sid": "AllowSIEMReadOnlyDecrypt",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": [
+          "arn:aws:iam::<account-id>:role/SIEMAuditReadOnly"
+        ]
+      },
+      "Action": [
+        "kms:Decrypt",
+        "kms:DescribeKey"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "kms:ViaService": [
+            "s3.<region>.amazonaws.com"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "DenyAllOtherPrincipals",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": [
+        "kms:Encrypt",
+        "kms:Decrypt",
+        "kms:ReEncrypt*",
+        "kms:GenerateDataKey*"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "ArnNotLike": {
+          "aws:PrincipalArn": [
+            "arn:aws:iam::<account-id>:role/SIEMAuditReadOnly",
+            "arn:aws:iam::<account-id>:root"
+          ]
+        },
+        "StringNotEquals": {
+          "aws:PrincipalService": "cloudtrail.amazonaws.com"
+        }
+      }
+    }
+  ]
+}

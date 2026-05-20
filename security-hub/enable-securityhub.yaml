@@ -1,0 +1,64 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Enables AWS Security Hub with AWS Foundational Security Best Practices,
+  CIS AWS Foundations Benchmark v3, and NIST SP 800-53 Rev 5 standards.
+  Configures finding aggregation from the primary region across all enabled
+  regions. Run in the Security Hub delegated administrator account.
+
+Parameters:
+  AggregationRegion:
+    Type: String
+    Default: us-east-1
+    Description: Region where finding aggregation is centralized.
+
+  EnableNist80053:
+    Type: String
+    Default: 'true'
+    AllowedValues: ['true', 'false']
+    Description: Enable NIST 800-53 Rev 5 standard (additional finding volume).
+
+Conditions:
+  EnableNist: !Equals [!Ref EnableNist80053, 'true']
+
+Resources:
+
+  SecurityHubEnable:
+    Type: AWS::SecurityHub::Hub
+    Properties:
+      Tags:
+        Purpose: SecurityPosture
+        ManagedBy: azure-security-iac-baseline
+
+  AwsFoundationalSecurityBestPractices:
+    Type: AWS::SecurityHub::Standard
+    DependsOn: SecurityHubEnable
+    Properties:
+      StandardsArn: !Sub 'arn:aws:securityhub:${AWS::Region}::standards/aws-foundational-security-best-practices/v/1.0.0'
+
+  CisAwsFoundationsBenchmark:
+    Type: AWS::SecurityHub::Standard
+    DependsOn: SecurityHubEnable
+    Properties:
+      StandardsArn: !Sub 'arn:aws:securityhub:${AWS::Region}::standards/cis-aws-foundations-benchmark/v/3.0.0'
+
+  Nist80053Rev5:
+    Type: AWS::SecurityHub::Standard
+    Condition: EnableNist
+    DependsOn: SecurityHubEnable
+    Properties:
+      StandardsArn: !Sub 'arn:aws:securityhub:${AWS::Region}::standards/nist-800-53/v/5.0.0'
+
+  FindingAggregator:
+    Type: AWS::SecurityHub::FindingAggregator
+    DependsOn: SecurityHubEnable
+    Properties:
+      RegionLinkingMode: ALL_REGIONS
+
+Outputs:
+  SecurityHubArn:
+    Description: ARN of the Security Hub instance
+    Value: !GetAtt SecurityHubEnable.Arn
+
+  AggregationRegion:
+    Description: Region centralizing finding aggregation
+    Value: !Ref AggregationRegion
